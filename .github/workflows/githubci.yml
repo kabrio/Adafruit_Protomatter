@@ -43,4 +43,10 @@ jobs:
       env:
         GH_REPO_TOKEN: ${{ secrets.GH_REPO_TOKEN }}
         PRETTYNAME : "Adafruit Protomatter"
-      run: bash ci/doxy_gen_and_deploy.sh
+      run: |
+        # The script pushes docs to gh-pages on main/master. Without a token
+        # (e.g. in forks) that push fails, so only generate and check the docs.
+        if [ -z "$GH_REPO_TOKEN" ]; then
+          export GITHUB_REF_NAME=no-docs-deploy
+        fi
+        bash ci/doxy_gen_and_deploy.sh
